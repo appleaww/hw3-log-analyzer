@@ -11,9 +11,10 @@ import java.util.regex.Pattern;
 
 public class LogParser {
     private static final Pattern LOG_PATTERN = Pattern.compile(
-            "^(\\S+) - (\\S+) \\[([^\\]]+)\\] \"(\\S+) (\\S+) (\\S+)\" (\\d+) (\\d+) \"([^\"]*)\" \"([^\"]*)\"$");
+            "^(\\S+) - (\\S+) \\[([^\\]]+)\\] \"(\\S+) ([^\"]+|\\S+) (\\S+)\" (\\d+) (\\d+) \"([^\"]*)\" \"([^\"]*)\"$");
+
     private static final DateTimeFormatter TIME_FORMATTER =
-            DateTimeFormatter.ofPattern("dd/MMM/yyyy:HH:mm:ss X", Locale.ENGLISH);
+            DateTimeFormatter.ofPattern("[d/MMM/yyyy:HH:mm:ss X][dd/MMM/yyyy:HH:mm:ss X]", Locale.ENGLISH);
 
     public LogEntry parse(String line) {
         Matcher matcher = LOG_PATTERN.matcher(line);
