@@ -35,7 +35,9 @@ public class BasicStatsCollector implements StatsCollector {
             stats.put("requestsPerDate", computeDateStats());
         }
 
-        stats.put("uniqueProtocols", new ArrayList<>(uniqueProtocols));
+        List<String> sortedProtocols = new ArrayList<>(uniqueProtocols);
+        Collections.sort(sortedProtocols);
+        stats.put("uniqueProtocols", sortedProtocols);
 
         return stats;
     }
@@ -49,11 +51,12 @@ public class BasicStatsCollector implements StatsCollector {
             long max = responseSizes.stream().max(Long::compare).orElse(0L);
             long p95 = calculatePercentile(responseSizes, 95);
 
+            // Используем одинаковые типы данных
             sizeStats.put("average", Math.round(avg * 100.0) / 100.0);
             sizeStats.put("max", max);
             sizeStats.put("p95", p95);
         } else {
-            sizeStats.put("average", 0);
+            sizeStats.put("average", 0.0);
             sizeStats.put("max", 0);
             sizeStats.put("p95", 0);
         }
@@ -94,7 +97,7 @@ public class BasicStatsCollector implements StatsCollector {
                     String weekday = e.getKey().getDayOfWeek().toString();
                     m.put("weekday", weekday.charAt(0) + weekday.substring(1).toLowerCase());
                     m.put("totalRequestsCount", e.getValue());
-                    double perc = e.getValue() * 100.0 / totalRequests;
+                    double perc = totalRequests > 0 ? (e.getValue() * 100.0 / totalRequests) : 0;
                     m.put("totalRequestsPercentage", Math.round(perc * 100.0) / 100.0);
                     return m;
                 })

@@ -4,6 +4,7 @@ import java.io.IOException;
 import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
+import java.util.Comparator;
 import java.util.List;
 
 public class LogSourceResolver {
@@ -20,7 +21,7 @@ public class LogSourceResolver {
                 sources.add(resolveLocalFile(pattern));
             }
         }
-
+        sources.sort(Comparator.comparing(LogSource::getIdentifier));
         return sources;
     }
 

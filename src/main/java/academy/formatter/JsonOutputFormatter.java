@@ -2,6 +2,7 @@ package academy.formatter;
 
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
+import com.fasterxml.jackson.databind.SerializationFeature;
 import java.util.Map;
 
 public class JsonOutputFormatter implements OutputFormatter {
@@ -9,6 +10,8 @@ public class JsonOutputFormatter implements OutputFormatter {
 
     public JsonOutputFormatter() {
         this.objectMapper = new ObjectMapper();
+        this.objectMapper.enable(SerializationFeature.INDENT_OUTPUT);
+        this.objectMapper.configure(SerializationFeature.ORDER_MAP_ENTRIES_BY_KEYS, true);
     }
 
     @Override

@@ -13,6 +13,7 @@ import academy.util.LogParser;
 import academy.validation.ConfigValidator;
 import java.time.LocalDate;
 import java.util.ArrayList;
+import java.util.Collections;
 import java.util.List;
 import java.util.Map;
 import org.apache.logging.log4j.LogManager;
@@ -130,6 +131,8 @@ public class Application implements Runnable {
                 sourceIdentifiers.add(fileName);
                 logger.info("Will process file: {}", fileName);
             }
+
+            Collections.sort(sourceIdentifiers);
 
             DateRangeFilter filter = new DateRangeFilter(fromDate, toDate);
             StatsCollector collector = new BasicStatsCollector();
