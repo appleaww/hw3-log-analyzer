@@ -116,6 +116,10 @@ public class Application implements Runnable {
 
             List<LogSource> sources = sourceResolver.resolve(paths);
 
+            if (sources.isEmpty()) {
+                throw new IllegalArgumentException("No valid log sources found");
+            }
+
             DateRangeFilter filter = new DateRangeFilter(fromDate, toDate);
             StatsCollector collector = new BasicStatsCollector();
             LogProcessor processor = new LogProcessor(new LogParser(), filter);
@@ -123,8 +127,15 @@ public class Application implements Runnable {
             processor.process(sources, collector);
 
             Map<String, Object> stats = collector.getStats();
-            List<String> sourceIdentifiers =
-                    sources.stream().map(LogSource::getIdentifier).collect(Collectors.toList());
+
+            List<String> sourceIdentifiers = sources.stream()
+                    .map(LogSource::getIdentifier)
+                    .map(id -> {
+                        int lastSeparator = Math.max(id.lastIndexOf('/'), id.lastIndexOf('\\'));
+                        return lastSeparator >= 0 ? id.substring(lastSeparator + 1) : id;
+                    })
+                    .collect(Collectors.toList());
+
             stats.put("files", sourceIdentifiers);
 
             OutputWriter writer = new OutputWriter(formatter);

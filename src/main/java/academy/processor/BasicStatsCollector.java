@@ -49,13 +49,13 @@ public class BasicStatsCollector implements StatsCollector {
             long max = responseSizes.stream().max(Long::compare).orElse(0L);
             long p95 = calculatePercentile(responseSizes, 95);
 
-            sizeStats.put("average", Math.round(avg));
+            sizeStats.put("average", Math.round(avg * 100.0) / 100.0);
             sizeStats.put("max", max);
             sizeStats.put("p95", p95);
         } else {
-            sizeStats.put("average", 0L);
-            sizeStats.put("max", 0L);
-            sizeStats.put("p95", 0L);
+            sizeStats.put("average", 0);
+            sizeStats.put("max", 0);
+            sizeStats.put("p95", 0);
         }
 
         return sizeStats;
@@ -66,7 +66,7 @@ public class BasicStatsCollector implements StatsCollector {
                 .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
                 .limit(10)
                 .map(e -> {
-                    Map<String, Object> m = new HashMap<>();
+                    Map<String, Object> m = new LinkedHashMap<>();
                     m.put("resource", e.getKey());
                     m.put("totalRequestsCount", e.getValue());
                     return m;
@@ -76,8 +76,9 @@ public class BasicStatsCollector implements StatsCollector {
 
     private List<Map<String, Object>> computeResponseCodeStats() {
         return responseCodes.entrySet().stream()
+                .sorted(Map.Entry.<Integer, Long>comparingByValue().reversed())
                 .map(e -> {
-                    Map<String, Object> m = new HashMap<>();
+                    Map<String, Object> m = new LinkedHashMap<>();
                     m.put("code", e.getKey());
                     m.put("totalResponsesCount", e.getValue());
                     return m;
@@ -90,7 +91,8 @@ public class BasicStatsCollector implements StatsCollector {
                 .map(e -> {
                     Map<String, Object> m = new LinkedHashMap<>();
                     m.put("date", e.getKey().toString());
-                    m.put("weekday", e.getKey().getDayOfWeek().toString());
+                    String weekday = e.getKey().getDayOfWeek().toString();
+                    m.put("weekday", weekday.charAt(0) + weekday.substring(1).toLowerCase());
                     m.put("totalRequestsCount", e.getValue());
                     double perc = e.getValue() * 100.0 / totalRequests;
                     m.put("totalRequestsPercentage", Math.round(perc * 100.0) / 100.0);
@@ -100,10 +102,12 @@ public class BasicStatsCollector implements StatsCollector {
     }
 
     private long calculatePercentile(List<Long> values, int percentile) {
-        if (values.isEmpty()) return 0;
+        if (values.isEmpty()) {
+            return 0;
+        }
         List<Long> sorted = new ArrayList<>(values);
         sorted.sort(Long::compareTo);
-        int index = (int) Math.ceil(percentile / 100.0) * sorted.size() - 1;
-        return sorted.get(Math.max(index, 0));
+        int index = (int) Math.ceil(percentile / 100.0 * sorted.size()) - 1;
+        return sorted.get(Math.max(0, Math.min(index, sorted.size() - 1)));
     }
 }

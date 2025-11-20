@@ -5,7 +5,6 @@ import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
-import java.util.Optional;
 
 public class LogSourceResolver {
 
@@ -39,7 +38,7 @@ public class LogSourceResolver {
             Files.walkFileTree(searchDir, new SimpleFileVisitor<Path>() {
                 @Override
                 public FileVisitResult visitFile(Path file, BasicFileAttributes attrs) {
-                    if (matcher.matches(file) && isValidLogFile(file)) {
+                    if (matcher.matches(file)) {
                         sources.add(new LocalFileLogSource(file));
                     }
                     return FileVisitResult.CONTINUE;
@@ -59,17 +58,18 @@ public class LogSourceResolver {
             throw new IllegalArgumentException("File not found: " + pathStr);
         }
 
-        if (!isValidLogFile(path)) {
-            throw new IllegalArgumentException("Unsupported file format: " + pathStr);
+        if (!Files.isRegularFile(path)) {
+            throw new IllegalArgumentException("Not a regular file: " + pathStr);
         }
 
         return new LocalFileLogSource(path);
     }
 
     public boolean isValidLogFile(Path path) {
-        return Optional.ofNullable(path.getFileName())
-                .map(Path::toString)
-                .filter(name -> name.endsWith(".log") || name.endsWith(".txt"))
-                .isPresent();
+        if (path == null || path.getFileName() == null) {
+            return false;
+        }
+        String name = path.getFileName().toString();
+        return name.endsWith(".log") || name.endsWith(".txt");
     }
 }
