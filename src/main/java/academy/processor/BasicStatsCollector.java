@@ -11,6 +11,7 @@ public class BasicStatsCollector implements StatsCollector {
     private final Map<String, Long> resources = new HashMap<>();
     private final Map<LocalDate, Long> requestsPerDate = new TreeMap<>();
     private final Set<String> uniqueProtocols = new HashSet<>();
+    private final Map<String, Long> protocolFrequencies = new HashMap<>();
 
     @Override
     public void add(LogEntry entry) {
@@ -20,6 +21,7 @@ public class BasicStatsCollector implements StatsCollector {
         resources.merge(entry.resource(), 1L, Long::sum);
         requestsPerDate.merge(entry.date(), 1L, Long::sum);
         uniqueProtocols.add(entry.protocol());
+        protocolFrequencies.merge(entry.protocol(), 1L, Long::sum);
     }
 
     @Override
@@ -35,8 +37,10 @@ public class BasicStatsCollector implements StatsCollector {
             stats.put("requestsPerDate", computeDateStats());
         }
 
-        List<String> sortedProtocols = new ArrayList<>(uniqueProtocols);
-        Collections.sort(sortedProtocols);
+        List<String> sortedProtocols = protocolFrequencies.entrySet().stream()
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                .map(Map.Entry::getKey)
+                .toList();
         stats.put("uniqueProtocols", sortedProtocols);
 
         return stats;
@@ -51,7 +55,6 @@ public class BasicStatsCollector implements StatsCollector {
             long max = responseSizes.stream().max(Long::compare).orElse(0L);
             long p95 = calculatePercentile(responseSizes, 95);
 
-            // Используем одинаковые типы данных
             sizeStats.put("average", Math.round(avg * 100.0) / 100.0);
             sizeStats.put("max", max);
             sizeStats.put("p95", p95);
@@ -91,6 +94,7 @@ public class BasicStatsCollector implements StatsCollector {
 
     private List<Map<String, Object>> computeDateStats() {
         return requestsPerDate.entrySet().stream()
+                .sorted(Map.Entry.comparingByKey())
                 .map(e -> {
                     Map<String, Object> m = new LinkedHashMap<>();
                     m.put("date", e.getKey().toString());
@@ -108,9 +112,13 @@ public class BasicStatsCollector implements StatsCollector {
         if (values.isEmpty()) {
             return 0;
         }
+
         List<Long> sorted = new ArrayList<>(values);
-        sorted.sort(Long::compareTo);
-        int index = (int) Math.ceil(percentile / 100.0 * sorted.size()) - 1;
-        return sorted.get(Math.max(0, Math.min(index, sorted.size() - 1)));
+        Collections.sort(sorted);
+
+        double index = (percentile / 100.0) * (sorted.size() - 1);
+        int position = (int) Math.ceil(index);
+
+        return sorted.get(position);
     }
 }
