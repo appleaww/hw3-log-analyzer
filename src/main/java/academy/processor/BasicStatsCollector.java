@@ -10,7 +10,6 @@ public class BasicStatsCollector implements StatsCollector {
     private final Map<Integer, Long> responseCodes = new HashMap<>();
     private final Map<String, Long> resources = new HashMap<>();
     private final Map<LocalDate, Long> requestsPerDate = new TreeMap<>();
-    private final Set<String> uniqueProtocols = new HashSet<>();
     private final Map<String, Long> protocolFrequencies = new HashMap<>();
 
     @Override
@@ -20,7 +19,6 @@ public class BasicStatsCollector implements StatsCollector {
         responseCodes.merge(entry.status(), 1L, Long::sum);
         resources.merge(entry.resource(), 1L, Long::sum);
         requestsPerDate.merge(entry.date(), 1L, Long::sum);
-        uniqueProtocols.add(entry.protocol());
         protocolFrequencies.merge(entry.protocol(), 1L, Long::sum);
     }
 
@@ -38,7 +36,13 @@ public class BasicStatsCollector implements StatsCollector {
         }
 
         List<String> sortedProtocols = protocolFrequencies.entrySet().stream()
-                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                .sorted((e1, e2) -> {
+                    int freqCompare = e2.getValue().compareTo(e1.getValue());
+                    if (freqCompare != 0) {
+                        return freqCompare;
+                    }
+                    return e1.getKey().compareTo(e2.getKey());
+                })
                 .map(Map.Entry::getKey)
                 .toList();
         stats.put("uniqueProtocols", sortedProtocols);
@@ -101,7 +105,7 @@ public class BasicStatsCollector implements StatsCollector {
                     String weekday = e.getKey().getDayOfWeek().toString();
                     m.put("weekday", weekday.charAt(0) + weekday.substring(1).toLowerCase());
                     m.put("totalRequestsCount", e.getValue());
-                    double perc = totalRequests > 0 ? (e.getValue() * 100.0 / totalRequests) : 0;
+                    double perc = totalRequests > 0 ? e.getValue() * 100.0 / totalRequests : 0;
                     m.put("totalRequestsPercentage", Math.round(perc * 100.0) / 100.0);
                     return m;
                 })
@@ -116,9 +120,10 @@ public class BasicStatsCollector implements StatsCollector {
         List<Long> sorted = new ArrayList<>(values);
         Collections.sort(sorted);
 
-        double index = percentile / 100.0 * (sorted.size() - 1);
-        int position = (int) Math.ceil(index);
+        double rank = (percentile / 100.0) * sorted.size();
+        int index = (int) Math.ceil(rank) - 1;
+        index = Math.max(0, Math.min(index, sorted.size() - 1));
 
-        return sorted.get(position);
+        return sorted.get(index);
     }
 }
