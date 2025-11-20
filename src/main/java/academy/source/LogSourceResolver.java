@@ -55,12 +55,12 @@ public class LogSourceResolver {
     private LogSource resolveLocalFile(String pathStr) {
         Path path = Path.of(pathStr);
 
-        if (!isValidLogFile(path)) {
-            throw new IllegalArgumentException("Unsupported file format: " + pathStr);
-        }
-
         if (!Files.exists(path)) {
             throw new IllegalArgumentException("File not found: " + pathStr);
+        }
+
+        if (!isValidLogFile(path)) {
+            throw new IllegalArgumentException("Unsupported file format: " + pathStr);
         }
 
         return new LocalFileLogSource(path);
@@ -69,7 +69,7 @@ public class LogSourceResolver {
     public boolean isValidLogFile(Path path) {
         return Optional.ofNullable(path.getFileName())
                 .map(Path::toString)
-                .filter(name -> name.endsWith(".log"))
+                .filter(name -> name.endsWith(".log") || name.endsWith(".txt"))
                 .isPresent();
     }
 }
