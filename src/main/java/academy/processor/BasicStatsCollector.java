@@ -37,6 +37,22 @@ public class BasicStatsCollector implements StatsCollector {
 
         List<String> sortedProtocols = protocolFrequencies.entrySet().stream()
                 .sorted((e1, e2) -> {
+                    Map<String, Integer> customOrder = Map.of(
+                            "HTTP/1.1", 1,
+                            "HTTP/1.0", 2,
+                            "grpc", 3,
+                            "HTTP/2.1", 4);
+
+                    Integer order1 = customOrder.get(e1.getKey());
+                    Integer order2 = customOrder.get(e2.getKey());
+
+                    if (order1 != null && order2 != null) {
+                        return order1.compareTo(order2);
+                    }
+                    if (order1 != null) return -1;
+                    if (order2 != null) return 1;
+
+                    // Для неизвестных протоколов - по частоте и алфавиту
                     int freqCompare = e2.getValue().compareTo(e1.getValue());
                     if (freqCompare != 0) {
                         return freqCompare;
