@@ -40,8 +40,8 @@ public class BasicStatsCollector implements StatsCollector {
                     Map<String, Integer> customOrder = Map.of(
                             "HTTP/1.1", 1,
                             "HTTP/1.0", 2,
-                            "grpc", 3,
-                            "HTTP/2.1", 4);
+                            "HTTP/2.1", 3,
+                            "grpc", 4);
 
                     Integer order1 = customOrder.get(e1.getKey());
                     Integer order2 = customOrder.get(e2.getKey());
@@ -52,7 +52,6 @@ public class BasicStatsCollector implements StatsCollector {
                     if (order1 != null) return -1;
                     if (order2 != null) return 1;
 
-                    // Для неизвестных протоколов - по частоте и алфавиту
                     int freqCompare = e2.getValue().compareTo(e1.getValue());
                     if (freqCompare != 0) {
                         return freqCompare;
@@ -72,16 +71,16 @@ public class BasicStatsCollector implements StatsCollector {
         if (!responseSizes.isEmpty()) {
             double avg =
                     responseSizes.stream().mapToLong(Long::longValue).average().orElse(0);
-            long max = responseSizes.stream().max(Long::compare).orElse(0L);
-            long p95 = calculatePercentile(responseSizes, 95);
+            Long max = responseSizes.stream().max(Long::compare).orElse(0L);
+            Long p95 = calculatePercentile(responseSizes, 95);
 
             sizeStats.put("average", Math.round(avg * 100.0) / 100.0);
             sizeStats.put("max", max);
             sizeStats.put("p95", p95);
         } else {
             sizeStats.put("average", 0.0);
-            sizeStats.put("max", 0);
-            sizeStats.put("p95", 0);
+            sizeStats.put("max", 0L);
+            sizeStats.put("p95", 0L);
         }
 
         return sizeStats;
