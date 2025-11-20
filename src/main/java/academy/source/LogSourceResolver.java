@@ -66,10 +66,14 @@ public class LogSourceResolver {
     }
 
     public boolean isValidLogFile(Path path) {
-        if (path == null || path.getFileName() == null) {
+        if (path == null) {
             return false;
         }
-        String name = path.getFileName().toString();
+        Path fileNamePath = path.getFileName();
+        if (fileNamePath == null) {
+            return false;
+        }
+        String name = fileNamePath.toString();
         return name.endsWith(".log") || name.endsWith(".txt");
     }
 }
