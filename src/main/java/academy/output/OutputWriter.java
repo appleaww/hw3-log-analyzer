@@ -1,14 +1,13 @@
 package academy.output;
 
 import academy.formatter.OutputFormatter;
-import org.apache.logging.log4j.LogManager;
-import org.apache.logging.log4j.Logger;
-
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
 import java.util.Map;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 
 public class OutputWriter {
     private static final Logger logger = LogManager.getLogger(OutputWriter.class);

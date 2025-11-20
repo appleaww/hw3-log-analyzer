@@ -28,8 +28,11 @@ public class AdocOutputFormatter implements OutputFormatter {
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> resources = (List<Map<String, Object>>) stats.get("resources");
         for (Map<String, Object> res : resources) {
-            sb.append("| ").append(res.get("resource")).append(" | ")
-                .append(res.get("totalRequestsCount")).append("\n");
+            sb.append("| ")
+                    .append(res.get("resource"))
+                    .append(" | ")
+                    .append(res.get("totalRequestsCount"))
+                    .append("\n");
         }
         sb.append("|===\n\n");
 
@@ -38,8 +41,11 @@ public class AdocOutputFormatter implements OutputFormatter {
         @SuppressWarnings("unchecked")
         List<Map<String, Object>> codes = (List<Map<String, Object>>) stats.get("responseCodes");
         for (Map<String, Object> code : codes) {
-            sb.append("| ").append(code.get("code")).append(" | ")
-                .append(code.get("totalResponsesCount")).append("\n");
+            sb.append("| ")
+                    .append(code.get("code"))
+                    .append(" | ")
+                    .append(code.get("totalResponsesCount"))
+                    .append("\n");
         }
         sb.append("|===\n\n");
 
@@ -49,10 +55,15 @@ public class AdocOutputFormatter implements OutputFormatter {
             @SuppressWarnings("unchecked")
             List<Map<String, Object>> dates = (List<Map<String, Object>>) stats.get("requestsPerDate");
             for (Map<String, Object> d : dates) {
-                sb.append("| ").append(d.get("date")).append(" | ")
-                    .append(d.get("weekday")).append(" | ")
-                    .append(d.get("totalRequestsCount")).append(" | ")
-                    .append(d.get("totalRequestsPercentage")).append("\n");
+                sb.append("| ")
+                        .append(d.get("date"))
+                        .append(" | ")
+                        .append(d.get("weekday"))
+                        .append(" | ")
+                        .append(d.get("totalRequestsCount"))
+                        .append(" | ")
+                        .append(d.get("totalRequestsPercentage"))
+                        .append("\n");
             }
             sb.append("|===\n\n");
         }

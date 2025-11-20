@@ -1,15 +1,14 @@
 package academy.acceptance;
 
+import static org.junit.jupiter.api.Assertions.assertEquals;
+
+import academy.Application;
+import java.io.File;
+import java.io.IOException;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
 import picocli.CommandLine;
-import academy.Application;
-
-import java.io.File;
-import java.io.IOException;
-
-import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ArgumentValidationTest {
 
@@ -63,7 +62,18 @@ public class ArgumentValidationTest {
 
     @Test
     void test7() {
-        String[] args = {"--path", "file.txt", "--format", "json", "--output", "output.json", "--from", "2025-01-02", "--to", "2025-01-01"};
+        String[] args = {
+            "--path",
+            "file.txt",
+            "--format",
+            "json",
+            "--output",
+            "output.json",
+            "--from",
+            "2025-01-02",
+            "--to",
+            "2025-01-01"
+        };
         int exitCode = new CommandLine(new Application()).execute(args);
         assertEquals(1, exitCode);
     }

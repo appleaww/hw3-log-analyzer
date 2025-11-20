@@ -17,33 +17,29 @@ public class RemoteLogSource implements LogSource {
 
     public RemoteLogSource(String url) {
         this.url = url;
-        this.httpClient = HttpClient.newBuilder()
-            .connectTimeout(Duration.ofSeconds(30))
-            .build();
+        this.httpClient =
+                HttpClient.newBuilder().connectTimeout(Duration.ofSeconds(30)).build();
     }
 
     @Override
     public Stream<String> openStream() throws IOException {
         HttpRequest request = HttpRequest.newBuilder()
-            .uri(URI.create(url))
-            .timeout(Duration.ofSeconds(30))
-            .build();
+                .uri(URI.create(url))
+                .timeout(Duration.ofSeconds(30))
+                .build();
 
         try {
             HttpResponse<BufferedReader> response = httpClient.send(
-                request,
-                responseInfo -> HttpResponse.BodySubscribers.mapping(
-                    HttpResponse.BodySubscribers.ofInputStream(),
-                    is -> new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))
-                )
-            );
+                    request,
+                    responseInfo -> HttpResponse.BodySubscribers.mapping(
+                            HttpResponse.BodySubscribers.ofInputStream(),
+                            is -> new BufferedReader(new InputStreamReader(is, StandardCharsets.UTF_8))));
 
             if (response.statusCode() == 404) {
                 throw new IOException("Remote file not found: " + url);
             }
             if (response.statusCode() != 200) {
-                throw new IOException("Failed to fetch remote file: " + url +
-                    ", status: " + response.statusCode());
+                throw new IOException("Failed to fetch remote file: " + url + ", status: " + response.statusCode());
             }
 
             return response.body().lines();

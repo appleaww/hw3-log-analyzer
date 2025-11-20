@@ -1,7 +1,6 @@
 package academy.filter;
 
 import academy.model.LogEntry;
-
 import java.time.LocalDate;
 
 public class DateRangeFilter {

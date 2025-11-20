@@ -1,7 +1,6 @@
 package academy.validation;
 
 import academy.formatter.OutputFormatter;
-
 import java.nio.file.Files;
 import java.nio.file.Path;
 import java.nio.file.Paths;
@@ -24,9 +23,7 @@ public class ConfigValidator {
 
         String expectedExt = formatter.getFileExtension();
         if (!outputPath.endsWith(expectedExt)) {
-            throw new IllegalArgumentException(
-                "Output file extension must be " + expectedExt + " for selected format"
-            );
+            throw new IllegalArgumentException("Output file extension must be " + expectedExt + " for selected format");
         }
     }
 
@@ -40,16 +37,12 @@ public class ConfigValidator {
             LocalDate now = LocalDate.now();
 
             if (date.isAfter(now)) {
-                throw new IllegalArgumentException(
-                    paramName + " date cannot be in the future"
-                );
+                throw new IllegalArgumentException(paramName + " date cannot be in the future");
             }
 
             return date;
         } catch (DateTimeParseException e) {
-            throw new IllegalArgumentException(
-                "Invalid " + paramName + " date format: " + dateStr
-            );
+            throw new IllegalArgumentException("Invalid " + paramName + " date format: " + dateStr);
         }
     }
 

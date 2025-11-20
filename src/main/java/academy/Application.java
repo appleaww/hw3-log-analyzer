@@ -11,39 +11,48 @@ import academy.source.LogSource;
 import academy.source.LogSourceResolver;
 import academy.util.LogParser;
 import academy.validation.ConfigValidator;
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
 import picocli.CommandLine.Option;
 
-import java.time.LocalDate;
-import java.util.List;
-import java.util.Map;
-import java.util.stream.Collectors;
-
-@Command(name = "log-analyzer", version = "1.0", mixinStandardHelpOptions = true,
-    description = "NGINX Log Analyzer")
+@Command(name = "log-analyzer", version = "1.0", mixinStandardHelpOptions = true, description = "NGINX Log Analyzer")
 public class Application implements Runnable {
 
     private static final Logger logger = LogManager.getLogger(Application.class);
 
-    @Option(names = {"-p", "--path"}, required = true, split = ",",
-        description = "Path(s) to NGINX log file(s) (local paths, globs, or URLs)")
+    @Option(
+            names = {"-p", "--path"},
+            required = true,
+            split = ",",
+            description = "Path(s) to NGINX log file(s) (local paths, globs, or URLs)")
     private List<String> paths;
 
-    @Option(names = {"-f", "--format"}, required = true,
-        description = "Output format: json, markdown, adoc")
+    @Option(
+            names = {"-f", "--format"},
+            required = true,
+            description = "Output format: json, markdown, adoc")
     private String format;
 
-    @Option(names = {"-o", "--output"}, required = true,
-        description = "Path to output file")
+    @Option(
+            names = {"-o", "--output"},
+            required = true,
+            description = "Path to output file")
     private String outputPath;
 
-    @Option(names = {"--from"}, description = "Start date in ISO8601 format")
+    @Option(
+            names = {"--from"},
+            description = "Start date in ISO8601 format")
     private String fromDateStr;
 
-    @Option(names = {"--to"}, description = "End date in ISO8601 format")
+    @Option(
+            names = {"--to"},
+            description = "End date in ISO8601 format")
     private String toDateStr;
 
     private final OutputFormatterFactory formatterFactory;
@@ -56,9 +65,8 @@ public class Application implements Runnable {
         this.validator = new ConfigValidator();
     }
 
-    public Application(OutputFormatterFactory formatterFactory,
-                       LogSourceResolver sourceResolver,
-                       ConfigValidator validator) {
+    public Application(
+            OutputFormatterFactory formatterFactory, LogSourceResolver sourceResolver, ConfigValidator validator) {
         this.formatterFactory = formatterFactory;
         this.sourceResolver = sourceResolver;
         this.validator = validator;
@@ -115,9 +123,8 @@ public class Application implements Runnable {
             processor.process(sources, collector);
 
             Map<String, Object> stats = collector.getStats();
-            List<String> sourceIdentifiers = sources.stream()
-                .map(LogSource::getIdentifier)
-                .collect(Collectors.toList());
+            List<String> sourceIdentifiers =
+                    sources.stream().map(LogSource::getIdentifier).collect(Collectors.toList());
             stats.put("files", sourceIdentifiers);
 
             OutputWriter writer = new OutputWriter(formatter);

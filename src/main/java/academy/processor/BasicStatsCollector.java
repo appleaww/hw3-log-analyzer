@@ -1,7 +1,6 @@
 package academy.processor;
 
 import academy.model.LogEntry;
-
 import java.time.LocalDate;
 import java.util.*;
 
@@ -45,13 +44,9 @@ public class BasicStatsCollector implements StatsCollector {
         Map<String, Object> sizeStats = new LinkedHashMap<>();
 
         if (!responseSizes.isEmpty()) {
-            double avg = responseSizes.stream()
-                .mapToLong(Long::longValue)
-                .average()
-                .orElse(0);
-            long max = responseSizes.stream()
-                .max(Long::compare)
-                .orElse(0L);
+            double avg =
+                    responseSizes.stream().mapToLong(Long::longValue).average().orElse(0);
+            long max = responseSizes.stream().max(Long::compare).orElse(0L);
             long p95 = calculatePercentile(responseSizes, 95);
 
             sizeStats.put("average", Math.round(avg));
@@ -68,40 +63,40 @@ public class BasicStatsCollector implements StatsCollector {
 
     private List<Map<String, Object>> computeResourceStats() {
         return resources.entrySet().stream()
-            .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
-            .limit(10)
-            .map(e -> {
-                Map<String, Object> m = new HashMap<>();
-                m.put("resource", e.getKey());
-                m.put("totalRequestsCount", e.getValue());
-                return m;
-            })
-            .toList();
+                .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+                .limit(10)
+                .map(e -> {
+                    Map<String, Object> m = new HashMap<>();
+                    m.put("resource", e.getKey());
+                    m.put("totalRequestsCount", e.getValue());
+                    return m;
+                })
+                .toList();
     }
 
     private List<Map<String, Object>> computeResponseCodeStats() {
         return responseCodes.entrySet().stream()
-            .map(e -> {
-                Map<String, Object> m = new HashMap<>();
-                m.put("code", e.getKey());
-                m.put("totalResponsesCount", e.getValue());
-                return m;
-            })
-            .toList();
+                .map(e -> {
+                    Map<String, Object> m = new HashMap<>();
+                    m.put("code", e.getKey());
+                    m.put("totalResponsesCount", e.getValue());
+                    return m;
+                })
+                .toList();
     }
 
     private List<Map<String, Object>> computeDateStats() {
         return requestsPerDate.entrySet().stream()
-            .map(e -> {
-                Map<String, Object> m = new LinkedHashMap<>();
-                m.put("date", e.getKey().toString());
-                m.put("weekday", e.getKey().getDayOfWeek().toString());
-                m.put("totalRequestsCount", e.getValue());
-                double perc = (e.getValue() * 100.0 / totalRequests);
-                m.put("totalRequestsPercentage", Math.round(perc * 100.0) / 100.0);
-                return m;
-            })
-            .toList();
+                .map(e -> {
+                    Map<String, Object> m = new LinkedHashMap<>();
+                    m.put("date", e.getKey().toString());
+                    m.put("weekday", e.getKey().getDayOfWeek().toString());
+                    m.put("totalRequestsCount", e.getValue());
+                    double perc = (e.getValue() * 100.0 / totalRequests);
+                    m.put("totalRequestsPercentage", Math.round(perc * 100.0) / 100.0);
+                    return m;
+                })
+                .toList();
     }
 
     private long calculatePercentile(List<Long> values, int percentile) {
