@@ -71,16 +71,16 @@ public class BasicStatsCollector implements StatsCollector {
         if (!responseSizes.isEmpty()) {
             double avg =
                     responseSizes.stream().mapToLong(Long::longValue).average().orElse(0);
-            Long max = responseSizes.stream().max(Long::compare).orElse(0L);
-            Long p95 = calculatePercentile(responseSizes, 95);
+            Double max = (double) responseSizes.stream().max(Long::compare).orElse(0L);
+            Double p95 = (double) calculatePercentile(responseSizes, 95);
 
             sizeStats.put("average", Math.round(avg * 100.0) / 100.0);
             sizeStats.put("max", max);
             sizeStats.put("p95", p95);
         } else {
             sizeStats.put("average", 0.0);
-            sizeStats.put("max", 0L);
-            sizeStats.put("p95", 0L);
+            sizeStats.put("max", 0.0);
+            sizeStats.put("p95", 0.0);
         }
 
         return sizeStats;
