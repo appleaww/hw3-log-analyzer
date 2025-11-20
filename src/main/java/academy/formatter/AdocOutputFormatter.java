@@ -3,7 +3,7 @@ package academy.formatter;
 import java.util.List;
 import java.util.Map;
 
-public class AdocOutputFormatter implements OutputFormatter {
+public class AdocOutputFormatter extends AbstractOutputFormatter {
 
     @Override
     public String format(Map<String, Object> stats) {
@@ -49,33 +49,44 @@ public class AdocOutputFormatter implements OutputFormatter {
         }
         sb.append("|===\n\n");
 
-        if (stats.containsKey("requestsPerDate")) {
-            sb.append("== Requests Per Date\n\n");
-            sb.append("[cols=\"1,1,1,1\"]\n|===\n");
-            @SuppressWarnings("unchecked")
-            List<Map<String, Object>> dates = (List<Map<String, Object>>) stats.get("requestsPerDate");
-            for (Map<String, Object> d : dates) {
-                sb.append("| ")
-                        .append(d.get("date"))
-                        .append(" | ")
-                        .append(d.get("weekday"))
-                        .append(" | ")
-                        .append(d.get("totalRequestsCount"))
-                        .append(" | ")
-                        .append(d.get("totalRequestsPercentage"))
-                        .append("\n");
-            }
-            sb.append("|===\n\n");
-        }
-
-        if (stats.containsKey("uniqueProtocols")) {
-            sb.append("== Unique Protocols\n\n");
-            @SuppressWarnings("unchecked")
-            List<String> protocols = (List<String>) stats.get("uniqueProtocols");
-            sb.append(String.join(", ", protocols)).append("\n");
-        }
+        appendRequestsPerDateIfPresent(stats, sb);
+        appendUniqueProtocolsIfPresent(stats, sb);
 
         return sb.toString();
+    }
+
+    @Override
+    protected void appendRequestsPerDateHeader(StringBuilder sb) {
+        sb.append("== Requests Per Date\n\n");
+        sb.append("[cols=\"1,1,1,1\"]\n|===\n");
+    }
+
+    @Override
+    protected void appendRequestsPerDateRow(StringBuilder sb, Map<String, Object> d) {
+        sb.append("| ")
+                .append(d.get("date"))
+                .append(" | ")
+                .append(d.get("weekday"))
+                .append(" | ")
+                .append(d.get("totalRequestsCount"))
+                .append(" | ")
+                .append(d.get("totalRequestsPercentage"))
+                .append("\n");
+    }
+
+    @Override
+    protected void appendRequestsPerDateFooter(StringBuilder sb) {
+        sb.append("|===\n\n");
+    }
+
+    @Override
+    protected void appendUniqueProtocolsHeader(StringBuilder sb) {
+        sb.append("== Unique Protocols\n\n");
+    }
+
+    @Override
+    protected void appendUniqueProtocolsContent(StringBuilder sb, List<String> protocols) {
+        sb.append(String.join(", ", protocols)).append("\n");
     }
 
     @Override
