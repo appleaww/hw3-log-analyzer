@@ -33,9 +33,9 @@ public class LogSourceResolver {
 
     private List<LogSource> resolveGlob(String pattern) {
         List<LogSource> sources = new ArrayList<>();
-        Path path = Paths.get(pattern);
+        Path path = Path.of(pattern);
         PathMatcher matcher = FileSystems.getDefault().getPathMatcher("glob:" + pattern);
-        Path searchDir = path.getParent() != null ? path.getParent() : Paths.get(".");
+        Path searchDir = path.getParent() != null ? path.getParent() : Path.of(".");
 
         try {
             Files.walkFileTree(searchDir, new SimpleFileVisitor<Path>() {
@@ -55,7 +55,7 @@ public class LogSourceResolver {
     }
 
     private LogSource resolveLocalFile(String pathStr) {
-        Path path = Paths.get(pathStr);
+        Path path = Path.of(pathStr);
 
         if (!isValidLogFile(path)) {
             throw new IllegalArgumentException("Unsupported file format: " + pathStr);

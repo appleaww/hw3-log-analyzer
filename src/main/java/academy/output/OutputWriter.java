@@ -4,7 +4,6 @@ import academy.formatter.OutputFormatter;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Map;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
@@ -20,7 +19,7 @@ public class OutputWriter {
 
     public void write(Map<String, Object> stats, String outputPath) throws IOException {
         String content = formatter.format(stats);
-        Path path = Paths.get(outputPath);
+        Path path = Path.of(outputPath);
 
         Files.writeString(path, content);
         logger.info("Output written to: {}", outputPath);

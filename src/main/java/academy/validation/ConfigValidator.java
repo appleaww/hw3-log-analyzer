@@ -3,14 +3,13 @@ package academy.validation;
 import academy.formatter.OutputFormatter;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.time.LocalDate;
 import java.time.format.DateTimeParseException;
 
 public class ConfigValidator {
 
     public void validateOutputPath(String outputPath, OutputFormatter formatter) {
-        Path out = Paths.get(outputPath);
+        Path out = Path.of(outputPath);
 
         if (Files.exists(out)) {
             throw new IllegalArgumentException("Output file already exists: " + outputPath);

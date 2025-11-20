@@ -3,8 +3,9 @@ package academy.acceptance;
 import static org.junit.jupiter.api.Assertions.assertEquals;
 
 import academy.Application;
-import java.io.File;
 import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
 import org.junit.jupiter.params.provider.ValueSource;
@@ -44,12 +45,12 @@ public class ArgumentValidationTest {
 
     @Test
     void test5() throws IOException {
-        File existing = new File("existing.json");
-        existing.createNewFile();
+        Path existing = Path.of("existing.json");
+        Files.createFile(existing);
         String[] args = {"--path", "file.txt", "--format", "json", "--output", "existing.json"};
         int exitCode = new CommandLine(new Application()).execute(args);
         assertEquals(1, exitCode);
-        existing.delete();
+        Files.delete(existing);
     }
 
     @ParameterizedTest
