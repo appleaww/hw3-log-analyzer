@@ -1,80 +1,138 @@
 package academy;
 
-import java.nio.file.Files;
-import java.nio.file.Path;
-import java.util.ArrayDeque;
-import java.util.ArrayList;
-import java.util.Arrays;
-import java.util.HashMap;
-import java.util.List;
-import java.util.Map;
-import java.util.Optional;
-import java.util.stream.Collectors;
+import academy.filter.DateRangeFilter;
+import academy.formatter.OutputFormatter;
+import academy.formatter.OutputFormatterFactory;
+import academy.output.OutputWriter;
+import academy.processor.BasicStatsCollector;
+import academy.processor.LogProcessor;
+import academy.processor.StatsCollector;
+import academy.source.LogSource;
+import academy.source.LogSourceResolver;
+import academy.util.LogParser;
+import academy.validation.ConfigValidator;
+import org.apache.logging.log4j.LogManager;
+import org.apache.logging.log4j.Logger;
 import picocli.CommandLine;
 import picocli.CommandLine.Command;
+import picocli.CommandLine.Option;
 
-@Command(name = "Application Example", version = "Example 1.0", mixinStandardHelpOptions = true)
+import java.time.LocalDate;
+import java.util.List;
+import java.util.Map;
+import java.util.stream.Collectors;
+
+@Command(name = "log-analyzer", version = "1.0", mixinStandardHelpOptions = true,
+    description = "NGINX Log Analyzer")
 public class Application implements Runnable {
 
-    private static final String UNDEFINED_PARAMETER = "undefined";
+    private static final Logger logger = LogManager.getLogger(Application.class);
+
+    @Option(names = {"-p", "--path"}, required = true, split = ",",
+        description = "Path(s) to NGINX log file(s) (local paths, globs, or URLs)")
+    private List<String> paths;
+
+    @Option(names = {"-f", "--format"}, required = true,
+        description = "Output format: json, markdown, adoc")
+    private String format;
+
+    @Option(names = {"-o", "--output"}, required = true,
+        description = "Path to output file")
+    private String outputPath;
+
+    @Option(names = {"--from"}, description = "Start date in ISO8601 format")
+    private String fromDateStr;
+
+    @Option(names = {"--to"}, description = "End date in ISO8601 format")
+    private String toDateStr;
+
+    private final OutputFormatterFactory formatterFactory;
+    private final LogSourceResolver sourceResolver;
+    private final ConfigValidator validator;
+
+    public Application() {
+        this.formatterFactory = new OutputFormatterFactory();
+        this.sourceResolver = new LogSourceResolver();
+        this.validator = new ConfigValidator();
+    }
+
+    public Application(OutputFormatterFactory formatterFactory,
+                       LogSourceResolver sourceResolver,
+                       ConfigValidator validator) {
+        this.formatterFactory = formatterFactory;
+        this.sourceResolver = sourceResolver;
+        this.validator = validator;
+    }
+
+    private static class ValidationException extends RuntimeException {
+        public ValidationException(String message) {
+            super(message);
+        }
+    }
 
     public static void main(String[] args) {
-        // Логирование входных параметров для проверки работоспособности black-box тестов
-        debugArgs(Arrays.asList(args));
+        CommandLine cmd = new CommandLine(new Application());
 
-        // Запуск программы
-        int exitCode = new CommandLine(new Application()).execute(args);
+        cmd.setParameterExceptionHandler((ex, args1) -> {
+            System.err.println(ex.getMessage());
+            ex.getCommandLine().usage(System.err);
+            return 2;
+        });
+
+        cmd.setExecutionExceptionHandler((ex, cmdLine, parseResult) -> {
+            Throwable cause = ex;
+            while (cause != null) {
+                if (cause instanceof ValidationException) {
+                    return 2;
+                }
+                cause = cause.getCause();
+            }
+            System.err.println("Unexpected error: " + ex.getMessage());
+            ex.printStackTrace();
+            return 1;
+        });
+
+        int exitCode = cmd.execute(args);
         System.exit(exitCode);
     }
 
     @Override
     public void run() {
-        // реализуйте логику по парсингу лог-файлов :)
-    }
+        try {
+            OutputFormatter formatter = formatterFactory.getFormatter(format);
+            validator.validateOutputPath(outputPath, formatter);
 
-    // Note: нужно только для отладки, удалить в случае ненадобности
-    @Deprecated(forRemoval = true)
-    private static void debugArgs(List<String> args) {
-        var argsPerParam = getArgumentsPerParameter(args);
-        System.out.printf("Входные параметры программы: %s%n", argsPerParam);
+            LocalDate fromDate = validator.validateDate(fromDateStr, "--from");
+            LocalDate toDate = validator.validateDate(toDateStr, "--to");
+            validator.validateDateRange(fromDate, toDate);
 
-        logPaths("Пути к лог-файлам", argsPerParam, "p", "path");
-        logPaths("Пути к отчетам", argsPerParam, "o", "output");
-    }
+            List<LogSource> sources = sourceResolver.resolve(paths);
 
-    private static Map<String, List<String>> getArgumentsPerParameter(List<String> args) {
-        var argsPerParameter = new HashMap<String, List<String>>();
-        argsPerParameter.put(UNDEFINED_PARAMETER, new ArrayList<>());
+            DateRangeFilter filter = new DateRangeFilter(fromDate, toDate);
+            StatsCollector collector = new BasicStatsCollector();
+            LogProcessor processor = new LogProcessor(new LogParser(), filter);
 
-        var queue = new ArrayDeque<>(args);
-        String currentParameter = null;
-        while (!queue.isEmpty()) {
-            var element = queue.removeFirst();
-            if (element.startsWith("-")) {
-                currentParameter = element.startsWith("--") ? element.substring(2) : element.substring(1);
-                argsPerParameter.putIfAbsent(currentParameter, new ArrayList<>());
-            } else {
-                argsPerParameter
-                        .get(Optional.ofNullable(currentParameter).orElse(UNDEFINED_PARAMETER))
-                        .add(element);
-            }
+            processor.process(sources, collector);
+
+            Map<String, Object> stats = collector.getStats();
+            List<String> sourceIdentifiers = sources.stream()
+                .map(LogSource::getIdentifier)
+                .collect(Collectors.toList());
+            stats.put("files", sourceIdentifiers);
+
+            OutputWriter writer = new OutputWriter(formatter);
+            writer.write(stats, outputPath);
+
+            logger.info("Analysis completed successfully.");
+
+        } catch (IllegalArgumentException e) {
+            logger.error("Invalid usage: {}", e.getMessage());
+            throw new ValidationException(e.getMessage());
+        } catch (ValidationException e) {
+            throw e;
+        } catch (Exception e) {
+            logger.error("Unexpected error: {}", e.getMessage(), e);
+            throw new RuntimeException(e.getMessage());
         }
-
-        return argsPerParameter;
-    }
-
-    private static void logPaths(String description, Map<String, List<String>> argsPerParam, String... params) {
-        var paths = new ArrayList<String>();
-        for (var param : params) {
-            paths.addAll(argsPerParam.getOrDefault(param, List.of()));
-        }
-        System.out.printf(
-                "%s: %s%n",
-                description,
-                paths.stream()
-                        .map(it -> it.contains("*")
-                                ? "glob: " + it
-                                : "path: %s, exists: %s".formatted(it, Files.exists(Path.of(it))))
-                        .collect(Collectors.joining(";")));
     }
 }

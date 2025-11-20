@@ -1,34 +1,90 @@
 package academy.acceptance;
 
-import static org.junit.jupiter.api.Assertions.fail;
-
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
+import picocli.CommandLine;
+import academy.Application;
+
+import java.io.IOException;
+import java.nio.file.Files;
+import java.nio.file.Path;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
+import static org.junit.jupiter.api.Assertions.assertTrue;
 
 public class LogFileParsingTest {
 
     @Test
-    @DisplayName("На вход передан валидный локальный log-файл")
-    void localFileProcessingTest() {
-        fail("Not implemented yet");
+    void localFileProcessingTest() throws IOException {
+        Path testLog = Path.of("test.log");
+        Files.writeString(testLog, "222.222.222.222 - - [20/Nov/2025:20:45:22 +0000] \"GET /downloads/game HTTP/1.1\" 304 0 \"-\" \"Test-Class/1.0)\"");
+
+        String[] args = {
+            "--path", testLog.toString(),
+            "--format", "json",
+            "--output", "output.json"
+        };
+
+        int exitCode = new CommandLine(new Application()).execute(args);
+        assertEquals(0, exitCode);
+
+        assertTrue(Files.exists(Path.of("output.json")));
+
+        Files.deleteIfExists(testLog);
+        Files.deleteIfExists(Path.of("output.json"));
     }
 
     @Test
-    @DisplayName("На вход передан валидный удаленный log-файл")
     void remoteFileProcessingTest() {
-        fail("Not implemented yet");
+        String[] args = {
+            "--path", "https://raw.githubusercontent.com/elastic/examples/master/Common%20Data%20Formats/nginx_logs/nginx_logs",
+            "--format", "json",
+            "--output", "output.json"
+        };
+
+        int exitCode = new CommandLine(new Application()).execute(args);
+        assertEquals(0, exitCode);
+
+        try {
+            Files.deleteIfExists(Path.of("output.json"));
+        } catch (IOException e) {
+        }
     }
 
     @Test
-    @DisplayName("На вход передан валидный локальный log-файл, "
-            + "часть строк в котором нужно отфильтровать по --from и --to")
-    void localFileProcessingAndFilteringTest() {
-        fail("Not implemented yet");
+    void localFileProcessingAndFilteringTest() throws IOException {
+        Path testLog = Path.of("test.log");
+        Files.writeString(testLog, "222.222.222.222 - - [20/Nov/2025:20:45:22 +0000] \"GET /downloads/game HTTP/1.1\" 304 0 \"-\" \"Test-Class/1.0)\"");
+
+        String[] args = {
+            "--path", testLog.toString(),
+            "--format", "json",
+            "--output", "output.json",
+            "--from", "2025-05-22",
+            "--to", "2025-05-31"
+        };
+
+        int exitCode = new CommandLine(new Application()).execute(args);
+        assertEquals(0, exitCode);
+
+        Files.deleteIfExists(testLog);
+        Files.deleteIfExists(Path.of("output.json"));
     }
 
     @Test
-    @DisplayName("На вход передан локальный log-файл, часть строк в котором не подходит под формат")
-    void damagedLocalFileProcessingTest() {
-        fail("Not implemented yet");
+    void damagedLocalFileProcessingTest() throws IOException {
+        Path testLog = Path.of("damaged.log");
+        Files.writeString(testLog, "invalid log line");
+
+        String[] args = {
+            "--path", testLog.toString(),
+            "--format", "json",
+            "--output", "output.json"
+        };
+
+        int exitCode = new CommandLine(new Application()).execute(args);
+        assertEquals(0, exitCode);
+
+        Files.deleteIfExists(testLog);
+        Files.deleteIfExists(Path.of("output.json"));
     }
 }

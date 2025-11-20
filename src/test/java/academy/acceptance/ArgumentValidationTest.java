@@ -1,89 +1,93 @@
 package academy.acceptance;
 
-import static org.junit.jupiter.api.Assertions.fail;
-
-import java.util.stream.Stream;
-import org.junit.jupiter.api.DisplayName;
 import org.junit.jupiter.api.Test;
 import org.junit.jupiter.params.ParameterizedTest;
-import org.junit.jupiter.params.provider.Arguments;
-import org.junit.jupiter.params.provider.MethodSource;
-import org.junit.jupiter.params.provider.NullAndEmptySource;
 import org.junit.jupiter.params.provider.ValueSource;
+import picocli.CommandLine;
+import academy.Application;
+
+import java.io.File;
+import java.io.IOException;
+
+import static org.junit.jupiter.api.Assertions.assertEquals;
 
 public class ArgumentValidationTest {
 
     @Test
-    @DisplayName("На вход передан несуществующий локальный файл")
     void test1() {
-        fail("Not implemented yet");
+        String[] args = {"--format", "json", "--output", "output.json"};
+        int exitCode = new CommandLine(new Application()).execute(args);
+        assertEquals(2, exitCode);
     }
 
     @Test
-    @DisplayName("На вход передан несуществующий удаленный файл")
     void test2() {
-        fail("Not implemented yet");
+        String[] args = {"--path", "file.txt", "--output", "output.json"};
+        int exitCode = new CommandLine(new Application()).execute(args);
+        assertEquals(2, exitCode);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = ".docx")
-    @DisplayName("На вход передан файл в неподдерживаемом формате")
-    void test3(String extension) {
-        fail("Not implemented yet");
+    @ValueSource(strings = {"json", "markdown", "adoc"})
+    void test3(String format) {
+        String[] args = {"--path", "file.txt", "--format", format};
+        int exitCode = new CommandLine(new Application()).execute(args);
+        assertEquals(2, exitCode);
     }
 
     @ParameterizedTest
-    @NullAndEmptySource
-    @ValueSource(strings = {"2025.01.01 10:30", "today"})
-    @DisplayName("На вход переданы невалидные параметры --from / --to - {0}")
-    void test4(String from) {
-        fail("Not implemented yet");
-    }
-
-    @ParameterizedTest
-    @ValueSource(strings = "txt")
-    @DisplayName("Результаты запрошены в неподдерживаемом формате {0}")
-    void test5(String format) {
-        fail("Not implemented yet");
-    }
-
-    @ParameterizedTest
-    @MethodSource("test6ArgumentsSource")
-    @DisplayName("По пути в аргументе --output указан файл с некоректным расширением")
-    void test6(String format, String output) {
-        fail("Not implemented yet");
+    @ValueSource(strings = {"invalid", "txt", "html"})
+    void test4(String format) {
+        String[] args = {"--path", "file.txt", "--format", format, "--output", "output." + format};
+        int exitCode = new CommandLine(new Application()).execute(args);
+        assertEquals(1, exitCode);
     }
 
     @Test
-    @DisplayName("По пути в аргументе --output уже существует файл")
+    void test5() throws IOException {
+        File existing = new File("existing.json");
+        existing.createNewFile();
+        String[] args = {"--path", "file.txt", "--format", "json", "--output", "existing.json"};
+        int exitCode = new CommandLine(new Application()).execute(args);
+        assertEquals(1, exitCode);
+        existing.delete();
+    }
+
+    @ParameterizedTest
+    @ValueSource(strings = {"--from 2025.01.01", "--to 2025.01.01"})
+    void test6(String invalidDate) {
+        String[] args = ("--path file.txt --format json --output output.json " + invalidDate).split(" ");
+        int exitCode = new CommandLine(new Application()).execute(args);
+        assertEquals(1, exitCode);
+    }
+
+    @Test
     void test7() {
-        fail("Not implemented yet");
+        String[] args = {"--path", "file.txt", "--format", "json", "--output", "output.json", "--from", "2025-01-02", "--to", "2025-01-01"};
+        int exitCode = new CommandLine(new Application()).execute(args);
+        assertEquals(1, exitCode);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"--path", "--output", "--format", "-p", "-o", "-f"})
-    @DisplayName("На вход не передан обязательный параметр \"{0}\"")
-    void test8(String argument) {
-        fail("Not implemented yet");
+    @ValueSource(strings = {".txt", ".html", ".invalid"})
+    void test8(String ext) {
+        String[] args = {"--path", "file" + ext, "--format", "json", "--output", "output.json"};
+        int exitCode = new CommandLine(new Application()).execute(args);
+        assertEquals(1, exitCode);
     }
 
     @ParameterizedTest
-    @ValueSource(strings = {"--input", "--filter"})
-    @DisplayName("На вход передан неподдерживаемый параметр \"{0}\"")
-    void test9(String argument) {
-        fail("Not implemented yet");
+    @ValueSource(strings = {"nonexistent.txt", "http://invalid.url/log"})
+    void test9(String path) {
+        String[] args = {"--path", path, "--format", "json", "--output", "output.json"};
+        int exitCode = new CommandLine(new Application()).execute(args);
+        assertEquals(1, exitCode);
     }
 
     @Test
-    @DisplayName("Значение параметра --from больше, чем значение параметра --to")
     void test10() {
-        fail("Not implemented yet");
-    }
-
-    private static Stream<Arguments> test6ArgumentsSource() {
-        return Stream.of(
-                Arguments.of("markdown", "./results.txt"),
-                Arguments.of("json", "./results.md"),
-                Arguments.of("adoc", "./results.ad1"));
+        String[] args = {"--path", "file.txt", "--format", "json", "--output", "output.json", "--custom", "arg"};
+        int exitCode = new CommandLine(new Application()).execute(args);
+        assertEquals(2, exitCode);
     }
 }

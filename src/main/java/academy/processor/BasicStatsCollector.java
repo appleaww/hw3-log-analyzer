@@ -1,0 +1,114 @@
+package academy.processor;
+
+import academy.model.LogEntry;
+
+import java.time.LocalDate;
+import java.util.*;
+
+public class BasicStatsCollector implements StatsCollector {
+    private long totalRequests = 0;
+    private final List<Long> responseSizes = new ArrayList<>();
+    private final Map<Integer, Long> responseCodes = new HashMap<>();
+    private final Map<String, Long> resources = new HashMap<>();
+    private final Map<LocalDate, Long> requestsPerDate = new TreeMap<>();
+    private final Set<String> uniqueProtocols = new HashSet<>();
+
+    @Override
+    public void add(LogEntry entry) {
+        totalRequests++;
+        responseSizes.add(entry.bodyBytes());
+        responseCodes.merge(entry.status(), 1L, Long::sum);
+        resources.merge(entry.resource(), 1L, Long::sum);
+        requestsPerDate.merge(entry.date(), 1L, Long::sum);
+        uniqueProtocols.add(entry.protocol());
+    }
+
+    @Override
+    public Map<String, Object> getStats() {
+        Map<String, Object> stats = new LinkedHashMap<>();
+
+        stats.put("totalRequestsCount", totalRequests);
+        stats.put("responseSizeInBytes", computeSizeStats());
+        stats.put("resources", computeResourceStats());
+        stats.put("responseCodes", computeResponseCodeStats());
+
+        if (!requestsPerDate.isEmpty()) {
+            stats.put("requestsPerDate", computeDateStats());
+        }
+
+        stats.put("uniqueProtocols", new ArrayList<>(uniqueProtocols));
+
+        return stats;
+    }
+
+    private Map<String, Object> computeSizeStats() {
+        Map<String, Object> sizeStats = new LinkedHashMap<>();
+
+        if (!responseSizes.isEmpty()) {
+            double avg = responseSizes.stream()
+                .mapToLong(Long::longValue)
+                .average()
+                .orElse(0);
+            long max = responseSizes.stream()
+                .max(Long::compare)
+                .orElse(0L);
+            long p95 = calculatePercentile(responseSizes, 95);
+
+            sizeStats.put("average", Math.round(avg));
+            sizeStats.put("max", max);
+            sizeStats.put("p95", p95);
+        } else {
+            sizeStats.put("average", 0L);
+            sizeStats.put("max", 0L);
+            sizeStats.put("p95", 0L);
+        }
+
+        return sizeStats;
+    }
+
+    private List<Map<String, Object>> computeResourceStats() {
+        return resources.entrySet().stream()
+            .sorted(Map.Entry.<String, Long>comparingByValue().reversed())
+            .limit(10)
+            .map(e -> {
+                Map<String, Object> m = new HashMap<>();
+                m.put("resource", e.getKey());
+                m.put("totalRequestsCount", e.getValue());
+                return m;
+            })
+            .toList();
+    }
+
+    private List<Map<String, Object>> computeResponseCodeStats() {
+        return responseCodes.entrySet().stream()
+            .map(e -> {
+                Map<String, Object> m = new HashMap<>();
+                m.put("code", e.getKey());
+                m.put("totalResponsesCount", e.getValue());
+                return m;
+            })
+            .toList();
+    }
+
+    private List<Map<String, Object>> computeDateStats() {
+        return requestsPerDate.entrySet().stream()
+            .map(e -> {
+                Map<String, Object> m = new LinkedHashMap<>();
+                m.put("date", e.getKey().toString());
+                m.put("weekday", e.getKey().getDayOfWeek().toString());
+                m.put("totalRequestsCount", e.getValue());
+                double perc = (e.getValue() * 100.0 / totalRequests);
+                m.put("totalRequestsPercentage", Math.round(perc * 100.0) / 100.0);
+                return m;
+            })
+            .toList();
+    }
+
+    private long calculatePercentile(List<Long> values, int percentile) {
+        if (values.isEmpty()) return 0;
+        List<Long> sorted = new ArrayList<>(values);
+        sorted.sort(Long::compareTo);
+        int index = (int) Math.ceil((percentile / 100.0) * sorted.size()) - 1;
+        return sorted.get(Math.max(index, 0));
+    }
+}

@@ -1,0 +1,74 @@
+package academy.formatter;
+
+import java.util.List;
+import java.util.Map;
+
+public class AdocOutputFormatter implements OutputFormatter {
+
+    @Override
+    public String format(Map<String, Object> stats) {
+        StringBuilder sb = new StringBuilder();
+
+        sb.append("== General Information\n\n");
+        sb.append("[cols=\"2,1\"]\n|===\n");
+
+        @SuppressWarnings("unchecked")
+        List<String> files = (List<String>) stats.get("files");
+        sb.append("| File(s) | ").append(String.join(", ", files)).append("\n");
+        sb.append("| Total Requests | ").append(stats.get("totalRequestsCount")).append("\n");
+
+        @SuppressWarnings("unchecked")
+        Map<String, Object> sizes = (Map<String, Object>) stats.get("responseSizeInBytes");
+        sb.append("| Average Response Size | ").append(sizes.get("average")).append("\n");
+        sb.append("| Max Response Size | ").append(sizes.get("max")).append("\n");
+        sb.append("| 95p Response Size | ").append(sizes.get("p95")).append("\n|===\n\n");
+
+        sb.append("== Requested Resources\n\n");
+        sb.append("[cols=\"2,1\"]\n|===\n");
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> resources = (List<Map<String, Object>>) stats.get("resources");
+        for (Map<String, Object> res : resources) {
+            sb.append("| ").append(res.get("resource")).append(" | ")
+                .append(res.get("totalRequestsCount")).append("\n");
+        }
+        sb.append("|===\n\n");
+
+        sb.append("== Response Codes\n\n");
+        sb.append("[cols=\"1,1\"]\n|===\n");
+        @SuppressWarnings("unchecked")
+        List<Map<String, Object>> codes = (List<Map<String, Object>>) stats.get("responseCodes");
+        for (Map<String, Object> code : codes) {
+            sb.append("| ").append(code.get("code")).append(" | ")
+                .append(code.get("totalResponsesCount")).append("\n");
+        }
+        sb.append("|===\n\n");
+
+        if (stats.containsKey("requestsPerDate")) {
+            sb.append("== Requests Per Date\n\n");
+            sb.append("[cols=\"1,1,1,1\"]\n|===\n");
+            @SuppressWarnings("unchecked")
+            List<Map<String, Object>> dates = (List<Map<String, Object>>) stats.get("requestsPerDate");
+            for (Map<String, Object> d : dates) {
+                sb.append("| ").append(d.get("date")).append(" | ")
+                    .append(d.get("weekday")).append(" | ")
+                    .append(d.get("totalRequestsCount")).append(" | ")
+                    .append(d.get("totalRequestsPercentage")).append("\n");
+            }
+            sb.append("|===\n\n");
+        }
+
+        if (stats.containsKey("uniqueProtocols")) {
+            sb.append("== Unique Protocols\n\n");
+            @SuppressWarnings("unchecked")
+            List<String> protocols = (List<String>) stats.get("uniqueProtocols");
+            sb.append(String.join(", ", protocols)).append("\n");
+        }
+
+        return sb.toString();
+    }
+
+    @Override
+    public String getFileExtension() {
+        return ".ad";
+    }
+}
