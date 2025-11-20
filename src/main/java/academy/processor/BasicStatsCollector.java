@@ -120,10 +120,16 @@ public class BasicStatsCollector implements StatsCollector {
         List<Long> sorted = new ArrayList<>(values);
         Collections.sort(sorted);
 
-        double rank = percentile / 100.0 * sorted.size();
-        int index = (int) Math.ceil(rank) - 1;
-        index = Math.max(0, Math.min(index, sorted.size() - 1));
+        double pos = percentile / 100.0 * (sorted.size() - 1);
+        int idx = (int) pos;
+        double frac = pos - idx;
 
-        return sorted.get(index);
+        if (idx >= sorted.size() - 1) {
+            return sorted.get(sorted.size() - 1);
+        } else {
+            long lower = sorted.get(idx);
+            long upper = sorted.get(idx + 1);
+            return (long) (lower + (upper - lower) * frac);
+        }
     }
 }
