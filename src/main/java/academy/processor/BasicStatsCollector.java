@@ -92,7 +92,7 @@ public class BasicStatsCollector implements StatsCollector {
                     m.put("date", e.getKey().toString());
                     m.put("weekday", e.getKey().getDayOfWeek().toString());
                     m.put("totalRequestsCount", e.getValue());
-                    double perc = (e.getValue() * 100.0 / totalRequests);
+                    double perc = e.getValue() * 100.0 / totalRequests;
                     m.put("totalRequestsPercentage", Math.round(perc * 100.0) / 100.0);
                     return m;
                 })
@@ -103,7 +103,7 @@ public class BasicStatsCollector implements StatsCollector {
         if (values.isEmpty()) return 0;
         List<Long> sorted = new ArrayList<>(values);
         sorted.sort(Long::compareTo);
-        int index = (int) Math.ceil((percentile / 100.0) * sorted.size()) - 1;
+        int index = (int) Math.ceil(percentile / 100.0) * sorted.size() - 1;
         return sorted.get(Math.max(index, 0));
     }
 }
