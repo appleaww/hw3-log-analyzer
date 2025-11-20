@@ -116,7 +116,7 @@ public class BasicStatsCollector implements StatsCollector {
         List<Long> sorted = new ArrayList<>(values);
         Collections.sort(sorted);
 
-        double index = (percentile / 100.0) * (sorted.size() - 1);
+        double index = percentile / 100.0 * (sorted.size() - 1);
         int position = (int) Math.ceil(index);
 
         return sorted.get(position);
