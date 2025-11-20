@@ -30,7 +30,6 @@ public class LogParser {
             return null;
         }
 
-        String method = matcher.group(4);
         String resource = matcher.group(5);
         String protocol = matcher.group(6);
 

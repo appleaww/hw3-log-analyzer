@@ -70,6 +70,9 @@ public class LogSourceResolver {
 
     private boolean isValidLogFile(Path file) {
         String filename = file.getFileName().toString().toLowerCase();
+        if (filename == null) {
+            throw new RuntimeException();
+        }
         return filename.endsWith(".log") || filename.endsWith(".txt");
     }
 }
