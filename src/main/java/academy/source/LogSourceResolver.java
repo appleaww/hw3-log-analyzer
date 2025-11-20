@@ -5,6 +5,7 @@ import java.nio.file.*;
 import java.nio.file.attribute.BasicFileAttributes;
 import java.util.ArrayList;
 import java.util.List;
+import java.util.Optional;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
@@ -68,11 +69,10 @@ public class LogSourceResolver {
         return new LocalFileLogSource(path);
     }
 
-    private boolean isValidLogFile(Path file) {
-        String filename = file.getFileName().toString().toLowerCase();
-        if (filename == null) {
-            throw new RuntimeException();
-        }
-        return filename.endsWith(".log") || filename.endsWith(".txt");
+    public boolean isValidLogFile(Path path) {
+        return Optional.ofNullable(path.getFileName())
+                .map(Path::toString)
+                .filter(name -> name.endsWith(".log"))
+                .isPresent();
     }
 }
