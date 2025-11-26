@@ -1,9 +1,12 @@
 package academy.processor;
 
+import java.io.Serializable;
 import java.util.Comparator;
 import java.util.Map;
 
-public class ProtocolComparator implements Comparator<Map.Entry<String, Long>> {
+public class ProtocolComparator implements Comparator<Map.Entry<String, Long>>, Serializable {
+    private static final long serialVersionUID = 1L;
+
     private static final Map<String, Integer> PROTOCOL_ORDER = Map.of(
             "HTTP/1.1", 1,
             "HTTP/1.0", 2,
