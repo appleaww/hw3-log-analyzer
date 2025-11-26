@@ -1,0 +1,38 @@
+{
+  "files" : [ "test.log" ],
+  "requestsPerDate" : [ {
+    "date" : "2015-05-01",
+    "totalRequestsCount" : 1,
+    "totalRequestsPercentage" : 0.78,
+    "weekday" : "Friday"
+  }, {
+    "date" : "2015-05-17",
+    "totalRequestsCount" : 127,
+    "totalRequestsPercentage" : 99.22,
+    "weekday" : "Sunday"
+  } ],
+  "resources" : [ {
+    "resource" : "/downloads/product_1",
+    "totalRequestsCount" : 77
+  }, {
+    "resource" : "/downloads/product_2",
+    "totalRequestsCount" : 51
+  } ],
+  "responseCodes" : [ {
+    "code" : 304,
+    "totalResponsesCount" : 76
+  }, {
+    "code" : 404,
+    "totalResponsesCount" : 41
+  }, {
+    "code" : 200,
+    "totalResponsesCount" : 11
+  } ],
+  "responseSizeInBytes" : {
+    "average" : 235.28,
+    "max" : 3318.0,
+    "p95" : 490.0
+  },
+  "totalRequestsCount" : 128,
+  "uniqueProtocols" : [ "HTTP/1.1" ]
+}

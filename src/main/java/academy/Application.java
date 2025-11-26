@@ -3,7 +3,8 @@ package academy;
 import academy.filter.DateRangeFilter;
 import academy.formatter.OutputFormatter;
 import academy.formatter.OutputFormatterFactory;
-import academy.output.OutputWriter;
+import academy.model.Stats;
+import academy.output.FileOutputWriter;
 import academy.processor.BasicStatsCollector;
 import academy.processor.LogProcessor;
 import academy.processor.StatsCollector;
@@ -15,7 +16,6 @@ import java.time.LocalDate;
 import java.util.ArrayList;
 import java.util.Collections;
 import java.util.List;
-import java.util.Map;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 import picocli.CommandLine;
@@ -140,12 +140,12 @@ public class Application implements Runnable {
 
             processor.process(sources, collector);
 
-            Map<String, Object> stats = collector.getStats();
-            stats.put("files", sourceIdentifiers);
+            Stats stats = collector.getStats();
+            stats.setFiles(sourceIdentifiers);
 
-            logger.info("Collected stats: totalRequests={}", stats.get("totalRequestsCount"));
+            logger.info("Collected stats: totalRequests={}", stats.getTotalRequestsCount());
 
-            OutputWriter writer = new OutputWriter(formatter);
+            FileOutputWriter writer = new FileOutputWriter(formatter);
             writer.write(stats, outputPath);
 
             logger.info("Analysis completed successfully.");

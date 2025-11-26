@@ -1,23 +1,23 @@
 package academy.output;
 
 import academy.formatter.OutputFormatter;
+import academy.model.Stats;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.util.Map;
 import org.apache.logging.log4j.LogManager;
 import org.apache.logging.log4j.Logger;
 
-public class OutputWriter {
-    private static final Logger logger = LogManager.getLogger(OutputWriter.class);
+public class FileOutputWriter {
+    private static final Logger logger = LogManager.getLogger(FileOutputWriter.class);
 
     private final OutputFormatter formatter;
 
-    public OutputWriter(OutputFormatter formatter) {
+    public FileOutputWriter(OutputFormatter formatter) {
         this.formatter = formatter;
     }
 
-    public void write(Map<String, Object> stats, String outputPath) throws IOException {
+    public void write(Stats stats, String outputPath) throws IOException {
         String content = formatter.format(stats);
         Path path = Path.of(outputPath);
 

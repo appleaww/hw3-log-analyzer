@@ -1,9 +1,9 @@
 package academy.formatter;
 
+import academy.model.Stats;
 import com.fasterxml.jackson.core.JsonProcessingException;
 import com.fasterxml.jackson.databind.ObjectMapper;
 import com.fasterxml.jackson.databind.SerializationFeature;
-import java.util.Map;
 
 public class JsonOutputFormatter implements OutputFormatter {
     private final ObjectMapper objectMapper;
@@ -15,7 +15,7 @@ public class JsonOutputFormatter implements OutputFormatter {
     }
 
     @Override
-    public String format(Map<String, Object> stats) {
+    public String format(Stats stats) {
         try {
             return objectMapper.writerWithDefaultPrettyPrinter().writeValueAsString(stats);
         } catch (JsonProcessingException e) {

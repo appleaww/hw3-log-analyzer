@@ -1,6 +1,7 @@
 package academy.processor;
 
 import academy.model.LogEntry;
+import academy.model.Stats;
 import java.time.LocalDate;
 import java.util.*;
 
@@ -23,44 +24,22 @@ public class BasicStatsCollector implements StatsCollector {
     }
 
     @Override
-    public Map<String, Object> getStats() {
-        Map<String, Object> stats = new LinkedHashMap<>();
-
-        stats.put("totalRequestsCount", totalRequests);
-        stats.put("responseSizeInBytes", computeSizeStats());
-        stats.put("resources", computeResourceStats());
-        stats.put("responseCodes", computeResponseCodeStats());
+    public Stats getStats() {
+        Stats stats = new Stats();
+        stats.setTotalRequestsCount(totalRequests);
+        stats.setResponseSizeInBytes(computeSizeStats());
+        stats.setResources(computeResourceStats());
+        stats.setResponseCodes(computeResponseCodeStats());
 
         if (!requestsPerDate.isEmpty()) {
-            stats.put("requestsPerDate", computeDateStats());
+            stats.setRequestsPerDate(computeDateStats());
         }
 
         List<String> sortedProtocols = protocolFrequencies.entrySet().stream()
-                .sorted((e1, e2) -> {
-                    Map<String, Integer> customOrder = Map.of(
-                            "HTTP/1.1", 1,
-                            "HTTP/1.0", 2,
-                            "HTTP/2.1", 3,
-                            "grpc", 4);
-
-                    Integer order1 = customOrder.get(e1.getKey());
-                    Integer order2 = customOrder.get(e2.getKey());
-
-                    if (order1 != null && order2 != null) {
-                        return order1.compareTo(order2);
-                    }
-                    if (order1 != null) return -1;
-                    if (order2 != null) return 1;
-
-                    int freqCompare = e2.getValue().compareTo(e1.getValue());
-                    if (freqCompare != 0) {
-                        return freqCompare;
-                    }
-                    return e1.getKey().compareTo(e2.getKey());
-                })
+                .sorted(new ProtocolComparator())
                 .map(Map.Entry::getKey)
                 .toList();
-        stats.put("uniqueProtocols", sortedProtocols);
+        stats.setUniqueProtocols(sortedProtocols);
 
         return stats;
     }

@@ -1,25 +1,23 @@
 package academy.formatter;
 
+import academy.model.Stats;
 import java.util.List;
 import java.util.Map;
 
 public class MarkdownOutputFormatter extends AbstractOutputFormatter {
 
     @Override
-    public String format(Map<String, Object> stats) {
+    public String format(Stats stats) {
         StringBuilder sb = new StringBuilder();
 
         sb.append("#### General Information\n\n");
         sb.append("| Metric | Value |\n");
         sb.append("|-|-|\n");
 
-        @SuppressWarnings("unchecked")
-        List<String> files = (List<String>) stats.get("files");
-        sb.append("| File(s) | ").append(String.join(", ", files)).append(" |\n");
-        sb.append("| Total Requests | ").append(stats.get("totalRequestsCount")).append(" |\n");
+        sb.append("| File(s) | ").append(String.join(", ", stats.getFiles())).append(" |\n");
+        sb.append("| Total Requests | ").append(stats.getTotalRequestsCount()).append(" |\n");
 
-        @SuppressWarnings("unchecked")
-        Map<String, Object> sizes = (Map<String, Object>) stats.get("responseSizeInBytes");
+        Map<String, Object> sizes = stats.getResponseSizeInBytes();
         sb.append("| Average Response Size | ").append(sizes.get("average")).append(" |\n");
         sb.append("| Max Response Size | ").append(sizes.get("max")).append(" |\n");
         sb.append("| 95p Response Size | ").append(sizes.get("p95")).append(" |\n\n");
@@ -27,8 +25,7 @@ public class MarkdownOutputFormatter extends AbstractOutputFormatter {
         sb.append("#### Requested Resources\n\n");
         sb.append("| Resource | Count |\n");
         sb.append("|-|-|\n");
-        @SuppressWarnings("unchecked")
-        List<Map<String, Object>> resources = (List<Map<String, Object>>) stats.get("resources");
+        List<Map<String, Object>> resources = stats.getResources();
         for (Map<String, Object> res : resources) {
             sb.append("| ")
                     .append(escapeMarkdown((String) res.get("resource")))
@@ -41,8 +38,7 @@ public class MarkdownOutputFormatter extends AbstractOutputFormatter {
         sb.append("#### Response Codes\n\n");
         sb.append("| Code | Count |\n");
         sb.append("|-|-|\n");
-        @SuppressWarnings("unchecked")
-        List<Map<String, Object>> codes = (List<Map<String, Object>>) stats.get("responseCodes");
+        List<Map<String, Object>> codes = stats.getResponseCodes();
         for (Map<String, Object> code : codes) {
             sb.append("| ")
                     .append(code.get("code"))

@@ -1,9 +1,9 @@
 package academy.formatter;
 
-import java.util.Map;
+import academy.model.Stats;
 
 public interface OutputFormatter {
-    String format(Map<String, Object> stats);
+    String format(Stats stats);
 
     String getFileExtension();
 }

@@ -1,19 +1,19 @@
 package academy.formatter;
 
+import academy.model.Stats;
 import java.util.List;
 import java.util.Map;
 
 public abstract class AbstractOutputFormatter implements OutputFormatter {
 
-    protected void appendRequestsPerDateIfPresent(Map<String, Object> stats, StringBuilder sb) {
-        if (!stats.containsKey("requestsPerDate")) {
+    protected void appendRequestsPerDateIfPresent(Stats stats, StringBuilder sb) {
+        List<Map<String, Object>> dates = stats.getRequestsPerDate();
+        if (dates == null) {
             return;
         }
 
         appendRequestsPerDateHeader(sb);
 
-        @SuppressWarnings("unchecked")
-        List<Map<String, Object>> dates = (List<Map<String, Object>>) stats.get("requestsPerDate");
         for (Map<String, Object> d : dates) {
             appendRequestsPerDateRow(sb, d);
         }
@@ -21,15 +21,14 @@ public abstract class AbstractOutputFormatter implements OutputFormatter {
         appendRequestsPerDateFooter(sb);
     }
 
-    protected void appendUniqueProtocolsIfPresent(Map<String, Object> stats, StringBuilder sb) {
-        if (!stats.containsKey("uniqueProtocols")) {
+    protected void appendUniqueProtocolsIfPresent(Stats stats, StringBuilder sb) {
+        List<String> protocols = stats.getUniqueProtocols();
+        if (protocols == null || protocols.isEmpty()) {
             return;
         }
 
         appendUniqueProtocolsHeader(sb);
 
-        @SuppressWarnings("unchecked")
-        List<String> protocols = (List<String>) stats.get("uniqueProtocols");
         appendUniqueProtocolsContent(sb, protocols);
     }
 
